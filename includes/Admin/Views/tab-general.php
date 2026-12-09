@@ -285,7 +285,7 @@ $delete_data_on_uninstall = ! empty( $options['delete_data_on_uninstall'] );
 						<div class="lean-seo-subfield-item">
 							<span><?php esc_html_e( 'Objekttyp:', 'lean-seo' ); ?></span>
 							<select name="lean_seo_settings[vr_additional_type]" id="lean_seo_vr_additional_type">
-								<option value=""><?php esc_html_e( '— Bitte wählen —', 'lean-seo' ); ?></option>
+								<option value=""><?php esc_html_e( 'Bitte wählen', 'lean-seo' ); ?></option>
 								<?php foreach ( $vr_additional_types as $type_key => $type_label ) : ?>
 									<option value="<?php echo esc_attr( $type_key ); ?>" <?php selected( (string) ( $options['vr_additional_type'] ?? '' ), $type_key ); ?>><?php echo esc_html( $type_label ); ?></option>
 								<?php endforeach; ?>
@@ -317,7 +317,7 @@ $delete_data_on_uninstall = ! empty( $options['delete_data_on_uninstall'] );
 								'name'              => 'lean_seo_settings[vr_listing_page_id]',
 								'id'                => 'lean_seo_vr_listing_page_id',
 								'selected'          => $vr_listing_page_id,
-								'show_option_none'  => __( '— Seite wählen —', 'lean-seo' ),
+								'show_option_none'  => __( 'Seite wählen', 'lean-seo' ),
 								'option_none_value' => '0',
 							] );
 							?>

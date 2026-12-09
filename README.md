@@ -1,6 +1,6 @@
 # Lean SEO
 
-Schlankes, performantes On-Page- und technisches SEO-Plugin für WordPress — ohne Ballast, ohne KI-Module und ohne Pflicht-Cloud-Dienste.
+Schlankes, performantes On-Page- und technisches SEO-Plugin für WordPress, ohne Ballast, ohne KI-Module und ohne Pflicht-Cloud-Dienste.
 
 - **Version:** 1.5.1
 - **Voraussetzungen:** WordPress 6.0+, PHP 8.0+
@@ -44,10 +44,10 @@ Das Plugin benötigt weder Composer noch npm/Node.js.
 
 ## Entwickler-Hooks
 
-- `lean_seo/loaded` (Action) — feuert nach vollständiger Initialisierung aller Module.
-- `lean_seo/schema/graph` (Filter) — filtert das gesamte JSON-LD `@graph`-Array vor der Ausgabe.
-- `lean_seo/schema/organization` (Filter) — filtert den `Organization`/`LocalBusiness`/`VacationRental`-Knoten.
-- `lean_seo/sitemap/post_types` (Filter) — steuert die Beitragstypen in der XML-Sitemap.
+- `lean_seo/loaded` (Action): feuert nach vollständiger Initialisierung aller Module.
+- `lean_seo/schema/graph` (Filter): filtert das gesamte JSON-LD `@graph`-Array vor der Ausgabe.
+- `lean_seo/schema/organization` (Filter): filtert den `Organization`/`LocalBusiness`/`VacationRental`-Knoten.
+- `lean_seo/sitemap/post_types` (Filter): steuert die Beitragstypen in der XML-Sitemap.
 
 ---
 
