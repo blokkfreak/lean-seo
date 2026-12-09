@@ -1,38 +1,32 @@
 # Lean SEO
 
-Schlankes, performantes On-Page- und technisches SEO-Plugin für WordPress, ohne Ballast, ohne KI-Module und ohne Pflicht-Cloud-Dienste.
+[![Release](https://img.shields.io/github/v/release/blokkfreak/lean-seo?style=flat&label=Version&color=0B5A34&labelColor=1F2937)](https://github.com/blokkfreak/lean-seo/releases/latest)
+![WordPress](https://img.shields.io/badge/WordPress-6.0%2B-334155?style=flat&labelColor=1F2937)
+![PHP](https://img.shields.io/badge/PHP-8.0%2B-334155?style=flat&labelColor=1F2937)
+[![Lizenz](https://img.shields.io/badge/Lizenz-GPL--2.0-334155?style=flat&labelColor=1F2937)](LICENSE)
 
-- **Version:** 1.5.1
-- **Voraussetzungen:** WordPress 6.0+, PHP 8.0+
-- **Lizenz:** GPL-2.0-or-later
-- **Autor:** [CaroMate.](https://caromate.de/)
-
----
+Schlankes, performantes On-Page- und technisches SEO-Plugin für WordPress, ohne Ballast, ohne KI-Module und ohne Pflicht-Cloud-Dienste. Entwickelt von [CaroMate.](https://caromate.de/)
 
 ## Funktionsumfang
 
-- **Meta-Daten & SERP-Vorschau:** Titel- und Beschreibungsverwaltung mit Platzhaltern (`%title%`, `%sep%`, `%sitename%`, `%sitedesc%`, `%excerpt%`, `%primary_category%`, `%category%`, `%date%`, `%modified%`, `%year%`, `%month%`, `%author%`, `%customfield(name)%`), Live-Pixelbreitenmessung (Desktop/Mobil), Robots-Steuerung und Canonical-URLs.
-- **Editor-Integration:** Native Gutenberg-Seitenleiste, Classic-Editor-Metabox, SEO-Status-Spalte und Quick-Edit in Beitragslisten.
-- **OpenGraph:** Automatische OpenGraph-Tags mit Fallback-Kette (Beitrags-OG → Beitragsbild → Standardbild → Website-Icon).
-- **Schema.org JSON-LD `@graph`:** `WebSite` (inkl. `SearchAction`), `Organization` / `LocalBusiness` / `LodgingBusiness` / `VacationRental` (inkl. Google-Rich-Results-Felder für Ferienunterkünfte), `BreadcrumbList` und `BlogPosting`.
-- **XML-Sitemap:** Transient-gecachte Sitemap unter `/sitemap_index.xml` inkl. `<image:image>`-Tags, XSL-Stylesheet und Ausschluss von `noindex`- und passwortgeschützten Inhalten.
-- **Weiterleitungen & 404-Protokoll:** Automatische 301-Weiterleitungen bei Slug-Änderungen, Schleifen- und Kettenschutz sowie ein datenschutzfreundliches 404-Protokoll (ohne IP-Speicherung, auf 50 Einträge begrenzt).
-- **Bilder-SEO & Core Web Vitals:** Automatisches Ergänzen fehlender `alt`-/`title`-Attribute, LCP-Priorisierung (`fetchpriority="high"`, `loading="eager"`) und Lazy-Loading für Folge-Bilder.
-- **Links, Crawl-Schutz & Head-Cleanup:** Steuerung externer Links (`target="_blank"`, `noopener noreferrer`, optional `nofollow` mit Whitelist), 301-Abschaltung von Autoren-/Datumsarchiven, Bereinigung unnötiger `wp_head`-Tags.
-- **Robots, `llms.txt` & IndexNow (Opt-in):** Virtuelle `robots.txt`, automatisch generierte `/llms.txt` (Markdown) und optionales IndexNow-Protokoll.
-- **Barrierefreiheit (WCAG / BFSG):** Live-A11y-Checkliste im Editor, Theme-Prüfung auf `outline: none`, optionaler `:focus-visible`-Fallback und Mediathek-Scanner zum direkten Nachpflegen fehlender Alt-Texte.
-
----
+- Titel- und Beschreibungsverwaltung mit Platzhaltern (`%title%`, `%sep%`, `%sitename%`, `%sitedesc%`, `%excerpt%`, `%primary_category%`, `%category%`, `%date%`, `%modified%`, `%year%`, `%month%`, `%author%`, `%customfield(name)%`), Live-Pixelbreitenmessung (Desktop/Mobil), Robots-Steuerung und Canonical-URLs
+- Native Gutenberg-Seitenleiste, Classic-Editor-Metabox, SEO-Status-Spalte und Quick-Edit in Beitragslisten
+- Automatische OpenGraph-Tags mit Fallback-Kette (Beitrags-OG → Beitragsbild → Standardbild → Website-Icon)
+- Schema.org JSON-LD `@graph` mit `WebSite` (inkl. `SearchAction`), `Organization`, `LocalBusiness`, `LodgingBusiness`, `VacationRental` (inkl. Google-Rich-Results-Felder für Ferienunterkünfte), `BreadcrumbList` und `BlogPosting`
+- Transient-gecachte XML-Sitemap unter `/sitemap_index.xml` inkl. `<image:image>`-Tags, XSL-Stylesheet und Ausschluss von `noindex`- und passwortgeschützten Inhalten
+- Automatische 301-Weiterleitungen bei Slug-Änderungen, Schleifen- und Kettenschutz sowie datenschutzfreundliches 404-Protokoll (ohne IP-Speicherung, max. 50 Einträge, automatische Löschung nach 30 Tagen)
+- Automatisches Ergänzen fehlender `alt`- und `title`-Attribute an Bildern, LCP-Priorisierung (`fetchpriority="high"`, `loading="eager"`) und Lazy-Loading für Folge-Bilder
+- Steuerung externer Links (`target="_blank"`, `noopener noreferrer`, optional `nofollow` mit Whitelist), 301-Abschaltung von Autoren- und Datumsarchiven sowie Bereinigung unnötiger `wp_head`-Tags
+- Virtuelle `robots.txt`, automatisch generierte `/llms.txt` (Markdown) und optionales IndexNow-Protokoll per Opt-in
+- Barrierefreiheits-Checkliste (WCAG / BFSG) im Editor, Theme-Prüfung auf `outline: none`, optionaler `:focus-visible`-Fallback und Mediathek-Scanner für fehlende Alt-Texte
 
 ## Installation
 
-1. Neuestes Release-ZIP herunterladen oder dieses Repository in `wp-content/plugins/lean-seo/` ablegen.
-2. Plugin im WordPress-Backend unter **Plugins** aktivieren.
-3. Einstellungen unter **Lean SEO** konfigurieren.
+1. Neuestes [Release-ZIP](https://github.com/blokkfreak/lean-seo/releases/latest) herunterladen oder dieses Repository in `wp-content/plugins/lean-seo/` ablegen
+2. Plugin im WordPress-Backend unter **Plugins** aktivieren
+3. Einstellungen unter **Lean SEO** konfigurieren
 
 Das Plugin benötigt weder Composer noch npm/Node.js.
-
----
 
 ## Shortcodes & Template-Tags
 
@@ -44,19 +38,16 @@ Das Plugin benötigt weder Composer noch npm/Node.js.
 
 ## Entwickler-Hooks
 
-- `lean_seo/loaded` (Action): feuert nach vollständiger Initialisierung aller Module.
-- `lean_seo/schema/graph` (Filter): filtert das gesamte JSON-LD `@graph`-Array vor der Ausgabe.
-- `lean_seo/schema/organization` (Filter): filtert den `Organization`/`LocalBusiness`/`VacationRental`-Knoten.
-- `lean_seo/sitemap/post_types` (Filter): steuert die Beitragstypen in der XML-Sitemap.
-
----
+- `lean_seo/loaded` (Action) wird nach dem Laden aller Module ausgeführt
+- `lean_seo/schema/graph` (Filter) passt das JSON-LD `@graph`-Array vor der Ausgabe an
+- `lean_seo/schema/organization` (Filter) passt den `Organization`-, `LocalBusiness`- oder `VacationRental`-Knoten an
+- `lean_seo/sitemap/post_types` (Filter) steuert die Beitragstypen in der XML-Sitemap
 
 ## Datenschutz & externe Dienste
 
-- **Standardmäßig keine externen Verbindungen:** Alle Schriften (`Instrument Sans`, `Kode Mono`) werden lokal ausgeliefert. Das 404-Protokoll speichert keine IP-Adressen.
-- **Optionales IndexNow (Opt-in):** Nur wenn unter **Lean SEO → Robots, KI & IndexNow** explizit aktiviert, übermittelt das Plugin veröffentlichte/aktualisierte URLs sowie die Verifizierungsdatei-URL an `https://api.indexnow.org/indexnow`. Details: [indexnow.org/terms](https://www.indexnow.org/terms) · [Datenschutz (Microsoft)](https://privacy.microsoft.com/privacystatement).
-
----
+- Standardmäßig keine externen Verbindungen, alle Schriften (`Instrument Sans`, `Kode Mono`) werden lokal ausgeliefert
+- Keine IP-Speicherung im 404-Protokoll, Referrer werden ohne Query-Parameter gespeichert und nach 30 Tagen automatisch gelöscht
+- IndexNow ist standardmäßig deaktiviert und sendet erst nach explizitem Opt-in unter **Lean SEO → Robots, KI & IndexNow** veröffentlichte URLs samt Verifizierungsdatei-URL an `https://api.indexnow.org/indexnow` ([Nutzungsbedingungen](https://www.indexnow.org/terms) · [Datenschutz (Microsoft)](https://privacy.microsoft.com/privacystatement))
 
 ## Lizenzen
 
