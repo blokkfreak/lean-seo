@@ -1,0 +1,104 @@
+<?php
+declare(strict_types=1);
+
+namespace LeanSEO\Utils;
+
+defined( 'ABSPATH' ) || exit;
+
+/**
+ * Ersetzt Platzhalter-Variablen in Titeln und Beschreibungen.
+ * Unterstützt: %title%, %sep%, %sitename%, %sitedesc%, %excerpt%, %primary_category%,
+ * %category%, %date%, %modified%, %year%, %month%, %author% sowie %customfield(name)%.
+ */
+class VariableReplacer {
+
+	/**
+	 * Ersetzt alle Platzhalter-Variablen im übergebenen Text.
+	 */
+	public static function replace( string $text, ?int $post_id = null ): string {
+		if ( empty( $text ) || strpos( $text, '%' ) === false ) {
+			return $text;
+		}
+
+		if ( null === $post_id ) {
+			$post_id = (int) get_queried_object_id();
+			if ( ! $post_id && is_singular() ) {
+				$post_id = (int) get_the_ID();
+			}
+		}
+
+		$options   = get_option( 'lean_seo_settings', [] );
+		$separator = ! empty( $options['separator'] ) ? $options['separator'] : '-';
+
+		$replacements = [
+			'%sep%'      => $separator,
+			'%sitename%' => get_bloginfo( 'name' ),
+			'%sitedesc%' => get_bloginfo( 'description' ),
+			'%year%'     => wp_date( 'Y' ),
+			'%month%'    => wp_date( 'F' ),
+		];
+
+		if ( $post_id > 0 ) {
+			$post = get_post( $post_id );
+			if ( $post ) {
+				$replacements['%title%']    = get_the_title( $post_id );
+				$replacements['%date%']     = get_the_date( '', $post_id );
+				$replacements['%modified%'] = get_the_modified_date( '', $post_id );
+
+				// Autor
+				$author_id = (int) $post->post_author;
+				$replacements['%author%'] = get_the_author_meta( 'display_name', $author_id ) ?: '';
+
+				// Auszug
+				$excerpt = $post->post_excerpt;
+				if ( empty( $excerpt ) && ! empty( $post->post_content ) ) {
+					$excerpt = wp_strip_all_tags( strip_shortcodes( $post->post_content ) );
+				}
+				$replacements['%excerpt%'] = wp_html_excerpt( $excerpt, 155, '...' );
+
+				// Kategorien & Hauptkategorie
+				$primary_cat_id = (int) get_post_meta( $post_id, '_lean_seo_primary_category', true );
+				$primary_cat_name = '';
+
+				if ( $primary_cat_id > 0 ) {
+					$term = get_term( $primary_cat_id, 'category' );
+					if ( $term && ! is_wp_error( $term ) ) {
+						$primary_cat_name = $term->name;
+					}
+				}
+
+				if ( empty( $primary_cat_name ) ) {
+					$categories = get_the_category( $post_id );
+					if ( ! empty( $categories ) && ! is_wp_error( $categories ) ) {
+						$primary_cat_name = $categories[0]->name;
+					}
+				}
+
+				$replacements['%primary_category%'] = $primary_cat_name;
+				$replacements['%category%']         = $primary_cat_name;
+			}
+		}
+
+		// Statische Platzhalter ersetzen
+		$text = str_replace( array_keys( $replacements ), array_values( $replacements ), $text );
+
+		// Dynamische Platzhalter %customfield(name)% (nur nicht-geschützte Meta-Keys)
+		if ( strpos( $text, '%customfield(' ) !== false && $post_id > 0 ) {
+			$text = preg_replace_callback( '/%customfield\((.*?)\)%/', function( $matches ) use ( $post_id ) {
+				$meta_key = sanitize_key( $matches[1] );
+				if ( empty( $meta_key ) || is_protected_meta( $meta_key, 'post' ) ) {
+					return '';
+				}
+				$value = get_post_meta( $post_id, $meta_key, true );
+				return is_scalar( $value ) ? (string) $value : '';
+			}, $text );
+		}
+
+		// Überflüssige Leerzeichen und Trenner an den Rändern bereinigen
+		$text = preg_replace( '/\s+(' . preg_quote( $separator, '/' ) . ')\s+$/', '', $text );
+		$text = preg_replace( '/^\s+(' . preg_quote( $separator, '/' ) . ')\s+/', '', $text );
+		$text = preg_replace( '/\s+/', ' ', $text );
+
+		return trim( $text );
+	}
+}

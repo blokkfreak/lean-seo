@@ -1,0 +1,20 @@
+# Betriebssystem & Editoren
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs & temporäre Dateien
+*.log
+*.zip
+*.tar.gz
+.env
+.env.*
+
+# Optionale Build-/Abhängigkeitsordner
+node_modules/
+vendor/

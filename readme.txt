@@ -1,0 +1,65 @@
+=== Lean SEO ===
+Contributors: blokkfreak
+Tags: seo, schema, sitemap, redirects, opengraph
+Requires at least: 6.0
+Tested up to: 6.9
+Requires PHP: 8.0
+Stable tag: 1.5.1
+License: GPL-2.0-or-later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Schlankes, performantes On-Page- und technisches SEO für WordPress ohne Ballast, ohne KI-Module und ohne Pflicht-Cloud-Dienste.
+
+== Description ==
+
+Lean SEO deckt technisches und On-Page-SEO für WordPress ohne externe Abhängigkeiten und ohne unnötigen Funktionsballast ab.
+
+**Funktionen im Überblick:**
+
+* **Meta-Titel, Beschreibungen & Robots:** Platzhalter-Variablen, Live-SERP-Vorschau (Desktop & Mobil), Pixelbreiten-Messung, Canonical-URLs und vollständige Robots-Steuerung.
+* **Gutenberg & Classic Editor:** Native Editor-Seitenleiste, Metabox mit Onpage- und A11y-Checkliste sowie Quick-Edit in den Beitragslisten.
+* **OpenGraph:** Automatische Vorschaudaten für Messenger und soziale Netzwerke mit mehrstufiger Fallback-Kette.
+* **Schema.org JSON-LD @graph:** WebSite, Organization, LocalBusiness, LodgingBusiness, VacationRental (inkl. Google-Rich-Results-Feldern für Ferienunterkünfte), BreadcrumbList und BlogPosting.
+* **XML-Sitemap:** Transient-gecachte Sitemap unter `/sitemap_index.xml` inkl. Bilder-Sitemap und XSL-Stylesheet.
+* **Weiterleitungen & 404-Protokoll:** Automatische 301-Weiterleitungen bei Slug-Änderungen, Schleifen-/Kettenschutz und datenschutzfreundliches 404-Protokoll ohne IP-Speicherung.
+* **Bilder-SEO & Core Web Vitals:** Automatische Alt-/Title-Fallbacks und LCP-Priorisierung (`fetchpriority="high"`).
+* **Robots, llms.txt & optionales IndexNow:** Virtuelle `robots.txt`, automatische `/llms.txt` (Markdown) und IndexNow per Opt-in.
+* **Barrierefreiheit (WCAG / BFSG):** Live-Prüfung im Editor, Theme-Fokusring-Check und Alt-Text-Scanner für die Mediathek.
+
+= External services =
+
+Dieses Plugin stellt standardmäßig **keine** Verbindungen zu externen Servern her.
+
+Optional kann unter **Lean SEO -> Robots, KI & IndexNow** das **IndexNow-Protokoll** per Opt-in aktiviert werden:
+
+* **Dienst:** IndexNow API (`https://api.indexnow.org/indexnow`)
+* **Zweck:** Sofortige Benachrichtigung teilnehmender Suchmaschinen (Bing, Yandex, Seznam, Naver) bei neuen oder aktualisierten Inhalten.
+* **Übermittelte Daten:** Domain (`host`), lokal generierter 32-stelliger Verifizierungsschlüssel (`key`, `keyLocation`) sowie die betroffenen öffentlichen Beitrags-URLs (`urlList`). Es werden keine personenbezogenen Besucherdaten übertragen.
+* **Nutzungsbedingungen:** https://www.indexnow.org/terms
+* **Datenschutzhinweise (Microsoft):** https://privacy.microsoft.com/privacystatement
+
+== Installation ==
+
+1. Plugin-Ordner `lean-seo` in `/wp-content/plugins/` hochladen oder über **Plugins -> Installieren** als ZIP installieren.
+2. Plugin im WordPress-Backend aktivieren.
+3. Einstellungen unter **Lean SEO** vornehmen.
+
+== Frequently Asked Questions ==
+
+= Werden externe Fonts oder Skripte geladen? =
+
+Nein. Alle verwendeten Schriften (Instrument Sans, Kode Mono) und Skripte werden lokal aus dem Plugin-Verzeichnis geladen.
+
+= Werden beim Deinstallieren meine SEO-Daten gelöscht? =
+
+Plugin-Optionen, Transients und Rewrite-Regeln werden bei der Deinstallation automatisch entfernt. Beitragsbezogene SEO-Daten (Titel, Beschreibungen, Robots-Einstellungen) bleiben standardmäßig erhalten und werden nur gelöscht, wenn die Option „Alle SEO-Beitragsdaten bei Deinstallation löschen“ aktiviert ist.
+
+== Changelog ==
+
+= 1.5.1 =
+* Erstveröffentlichung auf GitHub.
+* IndexNow auf explizites Opt-in (Standard: deaktiviert) umgestellt.
+* 404-Protokoll ohne IP-Speicherung und ohne dynamische pro-Pfad-Transients.
+* Sicherheits- und Datenschutz-Härtung (REST-Meta-Sanitization, DOM-XSS-Fix, `/llms.txt`-Sichtbarkeitsprüfung, Multisite-Uninstall).
+* Admin-UI-Schriftart auf Instrument Sans umgestellt und CSS-Präfixe auf `lean-seo-*` vereinheitlicht.
+* Einstellungsseite modularisiert (`Settings`, `SettingsSanitizer`, Tab-Views).
