@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, redirects, opengraph
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.5.1
+Stable tag: 1.5.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,12 @@ Nein. Alle verwendeten Schriften (Instrument Sans, Kode Mono) und Skripte werden
 Plugin-Optionen, Transients und Rewrite-Regeln werden bei der Deinstallation automatisch entfernt. Beitragsbezogene SEO-Daten (Titel, Beschreibungen, Robots-Einstellungen) bleiben standardmäßig erhalten und werden nur gelöscht, wenn die Option „Alle SEO-Beitragsdaten bei Deinstallation löschen“ aktiviert ist.
 
 == Changelog ==
+
+= 1.5.2 =
+* 301-Weiterleitung von `/sitemap.xml` und `/wp-sitemap.xml` auf `/sitemap_index.xml` ergänzt
+* 301-Weiterleitung für Sitemap-Aufrufe über nicht-kanonische Hosts (z. B. `www` vs. non-`www`) ergänzt
+* Veraltetes `<image:title>` aus der Bild-Sitemap entfernt und protokollrelative Bild-URLs (`//...`) sauber aufgelöst
+* XSL-Stylesheet auf XSLT 1.0, 1-basiertes `substring()` und unterverzeichnis-sicheren Index-Link korrigiert
 
 = 1.5.1 =
 * Erstveröffentlichung auf GitHub.

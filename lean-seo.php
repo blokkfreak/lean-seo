@@ -3,7 +3,7 @@
  * Plugin Name:       Lean SEO
  * Plugin URI:        https://github.com/blokkfreak/lean-seo
  * Description:       Schlankes, performantes On-Page- und technisches SEO für WordPress ohne Ballast, ohne KI-Module und ohne Pflicht-Cloud-Dienste (IndexNow optional per Opt-in).
- * Version:           1.5.1
+ * Version:           1.5.2
  * Requires at least: 6.0
  * Requires PHP:      8.0
  * Author:            CaroMate.
@@ -19,7 +19,7 @@ namespace LeanSEO;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'LEAN_SEO_VERSION', '1.5.1' );
+define( 'LEAN_SEO_VERSION', '1.5.2' );
 define( 'LEAN_SEO_FILE', __FILE__ );
 define( 'LEAN_SEO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'LEAN_SEO_URL', plugin_dir_url( __FILE__ ) );

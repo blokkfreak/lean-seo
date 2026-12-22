@@ -84,10 +84,14 @@ class Sitemap {
 	 * Liefert die angeforderte XML-Sitemap aus dem Cache oder generiert sie neu.
 	 */
 	public function render_sitemap(): void {
+		$this->maybe_redirect_legacy_sitemaps();
+
 		$sitemap_type = get_query_var( 'lean_seo_sitemap' );
 		if ( empty( $sitemap_type ) ) {
 			return;
 		}
+
+		$this->maybe_redirect_non_canonical_host( (string) $sitemap_type );
 
 		if ( '0' === (string) get_option( 'blog_public' ) ) {
 			status_header( 404 );
@@ -126,6 +130,59 @@ class Sitemap {
 		header( 'X-Content-Type-Options: nosniff' );
 
 		echo $xml; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+		exit;
+	}
+
+	/**
+	 * Leitet /sitemap.xml und /wp-sitemap.xml per 301 auf /sitemap_index.xml um.
+	 */
+	private function maybe_redirect_legacy_sitemaps(): void {
+		if ( empty( $_SERVER['REQUEST_URI'] ) ) {
+			return;
+		}
+
+		$request_path = (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ) ), PHP_URL_PATH );
+		$home_path    = (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH );
+
+		if ( '' !== $home_path && '/' !== $home_path && 0 === strpos( $request_path, $home_path ) ) {
+			$request_path = substr( $request_path, strlen( $home_path ) );
+		}
+
+		$relative_path = ltrim( $request_path, '/' );
+		if ( 'sitemap.xml' !== $relative_path && 'wp-sitemap.xml' !== $relative_path ) {
+			return;
+		}
+
+		if ( '0' === (string) get_option( 'blog_public' ) ) {
+			status_header( 404 );
+			nocache_headers();
+			exit;
+		}
+
+		wp_redirect( home_url( '/sitemap_index.xml' ), 301, 'Lean SEO' );
+		exit;
+	}
+
+	/**
+	 * Leitet Sitemap-Anfragen über nicht-kanonische Hosts (z. B. www vs. non-www) per 301 um.
+	 */
+	private function maybe_redirect_non_canonical_host( string $sitemap_type ): void {
+		if ( empty( $_SERVER['HTTP_HOST'] ) ) {
+			return;
+		}
+
+		$canonical_host = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$request_host   = strtolower( (string) wp_parse_url( 'http://' . sanitize_text_field( wp_unslash( $_SERVER['HTTP_HOST'] ) ), PHP_URL_HOST ) );
+
+		if ( '' === $canonical_host || '' === $request_host || $canonical_host === $request_host ) {
+			return;
+		}
+
+		$target_path = ( 'index' === $sitemap_type )
+			? '/sitemap_index.xml'
+			: '/' . sanitize_key( $sitemap_type ) . '-sitemap.xml';
+
+		wp_redirect( home_url( $target_path ), 301, 'Lean SEO' );
 		exit;
 	}
 
@@ -222,12 +279,9 @@ class Sitemap {
 				$post_obj = get_post( $post_id );
 				if ( $post_obj instanceof WP_Post ) {
 					$images = $this->get_post_images( $post_obj );
-					foreach ( $images as $image ) {
+					foreach ( $images as $image_url ) {
 						$output .= "\t\t<image:image>\n";
-						$output .= "\t\t\t<image:loc>" . esc_url( $image['loc'] ) . "</image:loc>\n";
-						if ( ! empty( $image['title'] ) ) {
-							$output .= "\t\t\t<image:title>" . esc_html( $image['title'] ) . "</image:title>\n";
-						}
+						$output .= "\t\t\t<image:loc>" . esc_url( $image_url ) . "</image:loc>\n";
 						$output .= "\t\t</image:image>\n";
 					}
 				}
@@ -245,7 +299,7 @@ class Sitemap {
 	/**
 	 * Sammelt Beitragsbild und Inhaltsbilder (max. 50 pro Beitrag).
 	 *
-	 * @return array<int, array{loc: string, title: string}>
+	 * @return array<int, string>
 	 */
 	private function get_post_images( WP_Post $post ): array {
 		$images    = [];
@@ -255,11 +309,7 @@ class Sitemap {
 		if ( $thumb_id ) {
 			$thumb_url = wp_get_attachment_image_url( $thumb_id, 'full' );
 			if ( $thumb_url ) {
-				$thumb_title             = get_the_title( $thumb_id ) ?: get_the_title( $post->ID );
-				$images[]                = [
-					'loc'   => $thumb_url,
-					'title' => $thumb_title,
-				];
+				$images[]                = $thumb_url;
 				$seen_urls[ $thumb_url ] = true;
 			}
 		}
@@ -270,14 +320,16 @@ class Sitemap {
 					break;
 				}
 
-				$img_tag = $match[0];
-				$src     = $match[1];
+				$src = $match[1];
 
 				if ( 0 === strpos( $src, 'data:' ) || empty( $src ) ) {
 					continue;
 				}
 
-				if ( 0 === strpos( $src, '/' ) ) {
+				if ( 0 === strpos( $src, '//' ) ) {
+					$scheme = (string) wp_parse_url( home_url(), PHP_URL_SCHEME );
+					$src    = ( '' !== $scheme ? $scheme : 'https' ) . ':' . $src;
+				} elseif ( 0 === strpos( $src, '/' ) ) {
 					$src = home_url( $src );
 				}
 
@@ -285,17 +337,7 @@ class Sitemap {
 					continue;
 				}
 
-				$title = '';
-				if ( preg_match( '/alt=["\']([^"\']*)["\']/i', $img_tag, $alt_match ) && ! empty( $alt_match[1] ) ) {
-					$title = $alt_match[1];
-				} elseif ( preg_match( '/title=["\']([^"\']*)["\']/i', $img_tag, $title_match ) && ! empty( $title_match[1] ) ) {
-					$title = $title_match[1];
-				}
-
-				$images[]          = [
-					'loc'   => $src,
-					'title' => $title,
-				];
+				$images[]          = $src;
 				$seen_urls[ $src ] = true;
 			}
 		}

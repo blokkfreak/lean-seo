@@ -2,6 +2,14 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
+## [1.5.2] - 2026-12-22
+
+### Behoben
+- 301-Weiterleitung von `/sitemap.xml` und `/wp-sitemap.xml` auf `/sitemap_index.xml` ergänzt (verhindert 404 bei deaktivierter WordPress-Core-Sitemap)
+- 301-Weiterleitung für Sitemap-Aufrufe über nicht-kanonische Hosts (z. B. `www` vs. non-`www`) ergänzt
+- Veraltetes `<image:title>`-Element aus der Bild-Sitemap entfernt und protokollrelative Bild-URLs (`//...`) korrekt mit dem Website-Schema aufgelöst
+- `assets/xsl/sitemap.xsl` auf XSLT `1.0`, 1-basiertes `substring(sitemap:lastmod,1,10)` und unterverzeichnis-sicheren Zurück-Link korrigiert
+
 ## [1.5.1] - 2026-12-09
 
 ### Geändert
