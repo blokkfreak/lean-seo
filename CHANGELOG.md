@@ -2,6 +2,11 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
+## [1.5.3] - 2026-12-22
+
+### Behoben
+- Tab-Navigation auf der Einstellungsseite repariert: `assets/js/admin.js` hatte durch die vereinheitlichte Klasse `.lean-seo-tabs` alle Tab-Links per `e.preventDefault()` blockiert und ist jetzt auf In-Page-Hash-Tabs (`.lean-seo-metabox-wrapper .lean-seo-tabs a[href^="#"]`) eingegrenzt
+
 ## [1.5.2] - 2026-12-22
 
 ### Behoben

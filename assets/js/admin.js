@@ -2,20 +2,27 @@
  * Lean SEO – Admin-JavaScript (Vanilla JS, ohne Build-Schritt).
  */
 function leanSeoInitAdmin() {
-	// 1. Tab-Umschaltung
-	const tabLinks = document.querySelectorAll('.lean-seo-tabs a');
+	// 1. Tab-Umschaltung (nur In-Page-Hash-Tabs in der Beitrags-Metabox)
+	const tabLinks = document.querySelectorAll('.lean-seo-metabox-wrapper .lean-seo-tabs a[href^="#"]');
 	tabLinks.forEach(link => {
 		link.addEventListener('click', function (e) {
-			e.preventDefault();
 			const targetId = this.getAttribute('href');
+			if (!targetId || !targetId.startsWith('#')) {
+				return;
+			}
+			e.preventDefault();
+
+			const metabox = this.closest('.lean-seo-metabox-wrapper') || document;
 
 			// Aktiven Tab-Link setzen
-			document.querySelectorAll('.lean-seo-tabs li').forEach(li => li.classList.remove('active'));
-			this.parentElement.classList.add('active');
+			metabox.querySelectorAll('.lean-seo-tabs li').forEach(li => li.classList.remove('active'));
+			if (this.parentElement) {
+				this.parentElement.classList.add('active');
+			}
 
 			// Aktiven Tab-Inhalt anzeigen
-			document.querySelectorAll('.lean-seo-tab-content').forEach(content => content.classList.remove('active'));
-			const targetContent = document.querySelector(targetId);
+			metabox.querySelectorAll('.lean-seo-tab-content').forEach(content => content.classList.remove('active'));
+			const targetContent = metabox.querySelector(targetId);
 			if (targetContent) {
 				targetContent.classList.add('active');
 			}

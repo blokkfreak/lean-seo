@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, redirects, opengraph
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.5.2
+Stable tag: 1.5.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -55,6 +55,9 @@ Nein. Alle verwendeten Schriften (Instrument Sans, Kode Mono) und Skripte werden
 Plugin-Optionen, Transients und Rewrite-Regeln werden bei der Deinstallation automatisch entfernt. Beitragsbezogene SEO-Daten (Titel, Beschreibungen, Robots-Einstellungen) bleiben standardmäßig erhalten und werden nur gelöscht, wenn die Option „Alle SEO-Beitragsdaten bei Deinstallation löschen“ aktiviert ist.
 
 == Changelog ==
+
+= 1.5.3 =
+* Tab-Navigation auf der Einstellungsseite repariert: `admin.js` fängt Klicks nur noch für Hash-Tabs in der Beitrags-Metabox ab
 
 = 1.5.2 =
 * 301-Weiterleitung von `/sitemap.xml` und `/wp-sitemap.xml` auf `/sitemap_index.xml` ergänzt
