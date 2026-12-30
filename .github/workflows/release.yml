@@ -13,7 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Repository auschecken
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Versionen prüfen und update.json erzeugen
         env:
@@ -146,7 +146,7 @@ jobs:
         run: git archive --format=zip --prefix=lean-seo/ --output=lean-seo.zip "${GITHUB_REF_NAME}"
 
       - name: GitHub Release erstellen
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: |
             lean-seo.zip

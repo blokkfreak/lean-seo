@@ -26,8 +26,6 @@ Schlankes, performantes On-Page- und technisches SEO-Plugin für WordPress, ohne
 2. Plugin im WordPress-Backend unter **Plugins** aktivieren
 3. Einstellungen unter **Lean SEO** konfigurieren
 
-Das Plugin benötigt im Betrieb weder Composer noch npm/Node.js (Composer und `phpcs` in `composer.json` dienen ausschließlich Entwicklung und CI).
-
 ## Shortcodes & Template-Tags
 
 | Funktion | Shortcode | PHP Template-Tag |
