@@ -45,7 +45,8 @@ Das Plugin benötigt weder Composer noch npm/Node.js.
 
 ## Datenschutz & externe Dienste
 
-- Standardmäßig keine externen Verbindungen, alle Schriften (`Instrument Sans`, `Kode Mono`) werden lokal ausgeliefert
+- Für die Update-Prüfung ruft das Plugin im WordPress-Backend (sowie per WP-Cron oder WP-CLI) regelmäßig die statische Datei `https://github.com/blokkfreak/lean-seo/releases/latest/download/update.json` über GitHub Releases ab (12 Stunden Transient-Cache, ohne GitHub-API-Aufruf, ohne Token, ohne Übermittlung von Besucher- oder Website-Daten)
+- Im Frontend werden standardmäßig keine externen Verbindungen aufgebaut; alle Schriften (`Instrument Sans`, `Kode Mono`) werden lokal ausgeliefert
 - Keine IP-Speicherung im 404-Protokoll, Referrer werden ohne Query-Parameter gespeichert und nach 30 Tagen automatisch gelöscht
 - IndexNow ist standardmäßig deaktiviert und sendet erst nach explizitem Opt-in unter **Lean SEO → Robots, KI & IndexNow** veröffentlichte URLs samt Verifizierungsdatei-URL an `https://api.indexnow.org/indexnow` ([Nutzungsbedingungen](https://www.indexnow.org/terms) · [Datenschutz (Microsoft)](https://privacy.microsoft.com/privacystatement))
 

@@ -15,6 +15,112 @@ jobs:
       - name: Repository auschecken
         uses: actions/checkout@v4
 
+      - name: Versionen prüfen und update.json erzeugen
+        env:
+          TAG_NAME: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+          SLUG: lean-seo
+          MAIN_FILE: lean-seo.php
+          VERSION_CONST: LEAN_SEO_VERSION
+        run: |
+          python3 - <<'PY'
+          import html, json, os, re, sys
+          from datetime import datetime, timezone
+          from pathlib import Path
+
+          tag = os.environ["TAG_NAME"]
+          repo = os.environ["REPO"]
+          slug = os.environ["SLUG"]
+          main_file = Path(os.environ["MAIN_FILE"])
+          version_const = os.environ["VERSION_CONST"]
+          readme_file = Path("readme.txt")
+
+          tag_match = re.fullmatch(r"v(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)", tag)
+          if not tag_match:
+              sys.exit(f"Ungültiges Tag-Format: {tag} (erwartet z. B. v1.2.3)")
+          tag_version = tag_match.group(1)
+
+          php_text = main_file.read_text(encoding="utf-8").replace("\r\n", "\n")
+          readme_text = readme_file.read_text(encoding="utf-8").replace("\r\n", "\n")
+
+          def extract(pattern: str, text: str, label: str) -> str:
+              m = re.search(pattern, text, re.MULTILINE)
+              if not m:
+                  sys.exit(f"Feld fehlt: {label}")
+              return m.group(1).strip()
+
+          plugin_name = extract(r"^\s*\*\s*Plugin Name:\s*(.+)$", php_text, f"{main_file} Plugin Name")
+          header_version = extract(r"^\s*\*\s*Version:\s*(.+)$", php_text, f"{main_file} Version")
+          header_requires = extract(r"^\s*\*\s*Requires at least:\s*(.+)$", php_text, f"{main_file} Requires at least")
+          header_requires_php = extract(r"^\s*\*\s*Requires PHP:\s*(.+)$", php_text, f"{main_file} Requires PHP")
+          const_version = extract(rf"define\(\s*'{re.escape(version_const)}'\s*,\s*'([^']+)'\s*\)", php_text, version_const)
+
+          stable_tag = extract(r"^Stable tag:\s*(.+)$", readme_text, "readme.txt Stable tag")
+          readme_requires = extract(r"^Requires at least:\s*(.+)$", readme_text, "readme.txt Requires at least")
+          tested_up_to = extract(r"^Tested up to:\s*(.+)$", readme_text, "readme.txt Tested up to")
+          readme_requires_php = extract(r"^Requires PHP:\s*(.+)$", readme_text, "readme.txt Requires PHP")
+
+          checks = {
+              f"{main_file} Header Version": header_version,
+              version_const: const_version,
+              "readme.txt Stable tag": stable_tag,
+          }
+          mismatches = [f"{k}={v}" for k, v in checks.items() if v != tag_version]
+          if mismatches:
+              sys.exit(f"Versionsabweichung gegen Tag {tag_version}: " + ", ".join(mismatches))
+
+          if header_requires != readme_requires:
+              sys.exit(f"Requires at least weicht ab: PHP={header_requires}, readme.txt={readme_requires}")
+          if header_requires_php != readme_requires_php:
+              sys.exit(f"Requires PHP weicht ab: PHP={header_requires_php}, readme.txt={readme_requires_php}")
+
+          desc_match = re.search(r"^License URI:.*?\n\n(.+?)(?:\n\n|\Z)", readme_text, re.MULTILINE | re.DOTALL)
+          short_desc = desc_match.group(1).strip() if desc_match else ""
+          description_html = f"<p>{html.escape(short_desc)}</p>" if short_desc else ""
+
+          cl_match = re.search(r"^==\s*Changelog\s*==\s*\n(.+)$", readme_text, re.MULTILINE | re.DOTALL)
+          changelog_parts = []
+          if cl_match:
+              in_list = False
+              for raw_line in cl_match.group(1).splitlines():
+                  line = raw_line.strip()
+                  if not line:
+                      continue
+                  if line.startswith("== ") and line.endswith(" =="):
+                      break
+                  ver_match = re.fullmatch(r"=\s*(.+?)\s*=", line)
+                  if ver_match:
+                      if in_list:
+                          changelog_parts.append("</ul>")
+                          in_list = False
+                      changelog_parts.append(f"<h4>{html.escape(ver_match.group(1))}</h4>")
+                  elif line.startswith("* "):
+                      if not in_list:
+                          changelog_parts.append("<ul>")
+                          in_list = True
+                      changelog_parts.append(f"<li>{html.escape(line[2:].strip())}</li>")
+              if in_list:
+                  changelog_parts.append("</ul>")
+
+          payload = {
+              "name": plugin_name,
+              "slug": slug,
+              "version": tag_version,
+              "download_url": f"https://github.com/{repo}/releases/download/{tag}/{slug}.zip",
+              "homepage": f"https://github.com/{repo}",
+              "requires": readme_requires,
+              "tested": tested_up_to,
+              "requires_php": readme_requires_php,
+              "last_updated": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+              "sections": {
+                  "description": description_html,
+                  "changelog": "\n".join(changelog_parts),
+              },
+          }
+          Path("update.json").write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+          print(f"update.json erzeugt für {slug} v{tag_version}")
+          PY
+
       - name: PHP-Syntax prüfen
         uses: shivammathur/setup-php@v2
         with:
@@ -22,7 +128,19 @@ jobs:
           coverage: none
 
       - name: PHP-Linter ausführen
-        run: find . -name '*.php' -print0 | xargs -0 -n1 php -l
+        run: find . -name '*.php' -not -path './vendor/*' -print0 | xargs -0 -n1 php -l
+
+      - name: PHP 8.2 für WPCS einrichten
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          tools: composer
+          coverage: none
+
+      - name: WPCS und PHPCompatibilityWP prüfen
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          ./vendor/bin/phpcs
 
       - name: Plugin-ZIP erzeugen
         run: git archive --format=zip --prefix=lean-seo/ --output=lean-seo.zip "${GITHUB_REF_NAME}"
@@ -30,5 +148,7 @@ jobs:
       - name: GitHub Release erstellen
         uses: softprops/action-gh-release@v2
         with:
-          files: lean-seo.zip
+          files: |
+            lean-seo.zip
+            update.json
           generate_release_notes: true
