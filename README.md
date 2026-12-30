@@ -26,7 +26,7 @@ Schlankes, performantes On-Page- und technisches SEO-Plugin für WordPress, ohne
 2. Plugin im WordPress-Backend unter **Plugins** aktivieren
 3. Einstellungen unter **Lean SEO** konfigurieren
 
-Das Plugin benötigt weder Composer noch npm/Node.js.
+Das Plugin benötigt im Betrieb weder Composer noch npm/Node.js (Composer und `phpcs` in `composer.json` dienen ausschließlich Entwicklung und CI).
 
 ## Shortcodes & Template-Tags
 
@@ -42,6 +42,7 @@ Das Plugin benötigt weder Composer noch npm/Node.js.
 - `lean_seo/schema/graph` (Filter) passt das JSON-LD `@graph`-Array vor der Ausgabe an
 - `lean_seo/schema/organization` (Filter) passt den `Organization`-, `LocalBusiness`- oder `VacationRental`-Knoten an
 - `lean_seo/sitemap/post_types` (Filter) steuert die Beitragstypen in der XML-Sitemap
+- `lean_seo/variable_replacer/allow_custom_field` (Filter) schränkt `%customfield(name)%` auf freigegebene, nicht-geschützte Meta-Keys ein
 
 ## Datenschutz & externe Dienste
 
