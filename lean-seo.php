@@ -10,7 +10,10 @@
  * Author URI:        https://caromate.de/
  * License:           GPL-2.0-or-later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
+ * Update URI:        https://github.com/blokkfreak/lean-seo
  * Text Domain:       lean-seo
+ *
+ * @package CaroMate\LeanSEO
  */
 
 declare(strict_types=1);
@@ -23,121 +26,36 @@ define( 'LEAN_SEO_VERSION', '1.5.3' );
 define( 'LEAN_SEO_FILE', __FILE__ );
 define( 'LEAN_SEO_PATH', plugin_dir_path( __FILE__ ) );
 define( 'LEAN_SEO_URL', plugin_dir_url( __FILE__ ) );
+define( 'LEAN_SEO_UPDATE_URL', 'https://github.com/blokkfreak/lean-seo/releases/latest/download/update.json' );
 
-// PSR-4-Autoloader für den Namespace LeanSEO\*
-spl_autoload_register( static function ( string $class ): void {
-	$prefix   = 'LeanSEO\\';
-	$base_dir = LEAN_SEO_PATH . 'includes/';
-
-	$len = strlen( $prefix );
-	if ( strncmp( $prefix, $class, $len ) !== 0 ) {
-		return;
-	}
-
-	$relative_class = substr( $class, $len );
-	$file           = $base_dir . str_replace( '\\', '/', $relative_class ) . '.php';
-
-	if ( file_exists( $file ) ) {
-		require_once $file;
-	}
-} );
-
-/**
- * Zentrale Plugin-Klasse (Singleton).
- */
-final class Plugin {
-
-	private static ?Plugin $instance = null;
-
-	public static function get(): Plugin {
-		if ( null === self::$instance ) {
-			self::$instance = new self();
-		}
-		return self::$instance;
-	}
-
-	private function __construct() {
-		$this->init();
-	}
-
-	/**
-	 * Initialisiert Core-, Admin- und Frontend-Module.
-	 */
-	private function init(): void {
-		// Core-Module (Admin und Frontend)
-		new Core\PrimaryCategory();
-		new Core\ArchiveController();
-		new Core\RobotsAndLlms();
-		new Core\IndexNow();
-		new Sitemap\Sitemap();
-		new Redirects\RedirectManager();
-		new Redirects\NotFoundMonitor();
-
-		// Admin-Module
-		if ( is_admin() ) {
-			new Admin\Settings();
-			new Admin\PostMetabox();
-			new Admin\PostColumns();
-		}
-
-		// Frontend-Module
-		if ( ! is_admin() || ( defined( 'DOING_AJAX' ) && DOING_AJAX ) ) {
-			new Frontend\Head();
-			new Frontend\OpenGraph();
-			new Schema\JsonLdGraph();
-			new Frontend\ImageSeo();
-			new Frontend\LinkOptimizer();
-			new Frontend\Breadcrumbs();
-			new Frontend\Shortcodes();
-		}
-
-		// Rewrite-Regeln bei Versionswechsel einmalig aktualisieren
-		add_action( 'init', [ $this, 'maybe_flush_rewrites' ], 99 );
-
-		do_action( 'lean_seo/loaded' );
-	}
-
-	/**
-	 * Aktualisiert Rewrite-Regeln einmalig nach einem Plugin-Update.
-	 */
-	public function maybe_flush_rewrites(): void {
-		$installed_version = get_option( 'lean_seo_version' );
-		if ( $installed_version !== LEAN_SEO_VERSION ) {
-			$robots_llms = new Core\RobotsAndLlms();
-			$robots_llms->add_rewrite_rules();
-			$sitemap = new Sitemap\Sitemap();
-			$sitemap->add_rewrite_rules();
-			$indexnow = new Core\IndexNow();
-			$indexnow->add_rewrite_rules();
-			flush_rewrite_rules();
-			update_option( 'lean_seo_version', LEAN_SEO_VERSION );
-		}
-	}
-
-	/**
-	 * Aktivierungsroutine: Rewrite-Regeln registrieren und flushen.
-	 */
-	public static function activate(): void {
-		$sitemap = new Sitemap\Sitemap();
-		$sitemap->add_rewrite_rules();
-		$robots_llms = new Core\RobotsAndLlms();
-		$robots_llms->add_rewrite_rules();
-		$indexnow = new Core\IndexNow();
-		$indexnow->add_rewrite_rules();
-		flush_rewrite_rules();
-		update_option( 'lean_seo_version', LEAN_SEO_VERSION );
-	}
-
-	/**
-	 * Deaktivierungsroutine: Rewrite-Regeln bereinigen.
-	 */
-	public static function deactivate(): void {
-		flush_rewrite_rules();
-	}
-}
+require_once LEAN_SEO_PATH . 'includes/utils/trait-hookertrait.php';
+require_once LEAN_SEO_PATH . 'includes/utils/class-variablereplacer.php';
+require_once LEAN_SEO_PATH . 'includes/core/class-primarycategory.php';
+require_once LEAN_SEO_PATH . 'includes/core/class-archivecontroller.php';
+require_once LEAN_SEO_PATH . 'includes/core/class-robotsandllms.php';
+require_once LEAN_SEO_PATH . 'includes/core/class-indexnow.php';
+require_once LEAN_SEO_PATH . 'includes/core/class-updater.php';
+require_once LEAN_SEO_PATH . 'includes/sitemap/class-sitemap.php';
+require_once LEAN_SEO_PATH . 'includes/redirects/class-redirectmanager.php';
+require_once LEAN_SEO_PATH . 'includes/redirects/class-notfoundmonitor.php';
+require_once LEAN_SEO_PATH . 'includes/schema/class-jsonldgraph.php';
+require_once LEAN_SEO_PATH . 'includes/admin/class-settingssanitizer.php';
+require_once LEAN_SEO_PATH . 'includes/admin/class-settings.php';
+require_once LEAN_SEO_PATH . 'includes/admin/class-postmetabox.php';
+require_once LEAN_SEO_PATH . 'includes/admin/class-postcolumns.php';
+require_once LEAN_SEO_PATH . 'includes/frontend/class-head.php';
+require_once LEAN_SEO_PATH . 'includes/frontend/class-opengraph.php';
+require_once LEAN_SEO_PATH . 'includes/frontend/class-imageseo.php';
+require_once LEAN_SEO_PATH . 'includes/frontend/class-linkoptimizer.php';
+require_once LEAN_SEO_PATH . 'includes/frontend/class-breadcrumbs.php';
+require_once LEAN_SEO_PATH . 'includes/frontend/class-shortcodes.php';
+require_once LEAN_SEO_PATH . 'includes/template-tags.php';
+require_once LEAN_SEO_PATH . 'includes/class-plugin.php';
 
 /**
  * Liefert die Plugin-Instanz.
+ *
+ * @return Plugin
  */
 function lean_seo(): Plugin {
 	return Plugin::get();
@@ -146,22 +64,23 @@ function lean_seo(): Plugin {
 /**
  * Gibt die Breadcrumb-Navigation direkt als HTML aus.
  *
- * @param array $args Optionale Parameter.
+ * @param array<string, mixed> $args Optionale Parameter.
  */
-function lean_seo_breadcrumbs( array $args = [] ): void {
-	echo Frontend\Breadcrumbs::render( $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+function lean_seo_breadcrumbs( array $args = array() ): void {
+	echo Frontend\Breadcrumbs::render( $args ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Intern vollständig escaped.
 }
 
 /**
  * Liefert die Breadcrumb-Navigation als HTML-String zurück.
  *
- * @param array $args Optionale Parameter.
+ * @param array<string, mixed> $args Optionale Parameter.
+ * @return string
  */
-function get_lean_seo_breadcrumbs( array $args = [] ): string {
+function get_lean_seo_breadcrumbs( array $args = array() ): string { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedFunctionFound -- Bestehende öffentliche Template-API.
 	return Frontend\Breadcrumbs::render( $args );
 }
 
-register_activation_hook( LEAN_SEO_FILE, [ __NAMESPACE__ . '\\Plugin', 'activate' ] );
-register_deactivation_hook( LEAN_SEO_FILE, [ __NAMESPACE__ . '\\Plugin', 'deactivate' ] );
+register_activation_hook( LEAN_SEO_FILE, array( __NAMESPACE__ . '\\Plugin', 'activate' ) );
+register_deactivation_hook( LEAN_SEO_FILE, array( __NAMESPACE__ . '\\Plugin', 'deactivate' ) );
 
 add_action( 'plugins_loaded', __NAMESPACE__ . '\\lean_seo' );

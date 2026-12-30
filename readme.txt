@@ -28,7 +28,14 @@ Lean SEO deckt technisches und On-Page-SEO für WordPress ohne externe Abhängig
 
 = External services =
 
-Dieses Plugin stellt standardmäßig **keine** Verbindungen zu externen Servern her.
+Im Frontend stellt dieses Plugin standardmäßig **keine** Verbindungen zu externen Servern her.
+
+Für automatische Updates direkt im WordPress-Backend führt das Plugin regelmäßig einen Versionsabgleich gegen GitHub Releases durch:
+
+* **Dienst:** GitHub Releases (`https://github.com/blokkfreak/lean-seo/releases/latest/download/update.json`)
+* **Zweck:** Prüfung auf neue Plugin-Versionen sowie Anzeige von Versionsdetails und Changelog im WordPress-Backend (12 Stunden per Transient gecacht, ohne GitHub-API-Aufrufe und ohne API-Token).
+* **Übermittelte Daten:** Nur die technisch notwendige HTTPS-Abfrage durch den Webserver (ohne Besucherdaten, ohne Plugin-Telemetrie und ohne Website-Daten).
+* **Datenschutzhinweise (GitHub):** https://docs.github.com/de/site-policy/privacy-policies/github-general-privacy-statement
 
 Optional kann unter **Lean SEO -> Robots, KI & IndexNow** das **IndexNow-Protokoll** per Opt-in aktiviert werden:
 
