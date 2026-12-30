@@ -4,7 +4,7 @@ Tags: seo, schema, sitemap, redirects, opengraph
 Requires at least: 6.0
 Tested up to: 6.9
 Requires PHP: 8.0
-Stable tag: 1.5.3
+Stable tag: 1.5.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -62,6 +62,12 @@ Nein. Alle verwendeten Schriften (Instrument Sans, Kode Mono) und Skripte werden
 Plugin-Optionen, Transients und Rewrite-Regeln werden bei der Deinstallation automatisch entfernt. Beitragsbezogene SEO-Daten (Titel, Beschreibungen, Robots-Einstellungen) bleiben standardmäßig erhalten und werden nur gelöscht, wenn die Option „Alle SEO-Beitragsdaten bei Deinstallation löschen“ aktiviert ist.
 
 == Changelog ==
+
+= 1.5.4 =
+* Selbstgehosteter Plugin-Updater über statische `update.json` von GitHub Releases (ohne GitHub-API-Calls, ohne Dritt-Libraries, 12 Stunden Cache, Download-Host-Allowlist)
+* Release-Workflow erweitert: Versionsabgleich (Tag, Header, Konstante, `readme.txt`), automatische `update.json`-Erzeugung und WPCS-/PHPCompatibility-Gate
+* Sicherheits- und Funktionsfixes: Passwortschutz-Checks in Meta-Description, OpenGraph, `VariableReplacer` und IndexNow; öffentliche REST-Ausgabe von `_lean_seo_*`-Metafeldern entfernt; `%XX`-Kodierung in Redirects und 404 erhalten; Admin-Aktionen auf POST umgestellt; Double-Escaping und `/llms.txt`-Reintext korrigiert; Term-Meta-Bereinigung bei Deinstallation
+* Vollständiger Umbau auf WordPress Coding Standards (`class-*.php` / `trait-*.php`, einheitliches `@package CaroMate\LeanSEO`, 0 PHPCS-Fehler/Warnungen) und CI-Workflow für PHP 8.0, 8.2 und 8.4
 
 = 1.5.3 =
 * Tab-Navigation auf der Einstellungsseite repariert: `admin.js` fängt Klicks nur noch für Hash-Tabs in der Beitrags-Metabox ab

@@ -2,6 +2,26 @@
 
 Alle nennenswerten Änderungen an diesem Projekt werden hier dokumentiert.
 
+## [1.5.4] - 2026-12-30
+
+### Hinzugefügt
+- Selbstgehosteter Plugin-Updater (`includes/core/class-updater.php`) über statische `update.json` von GitHub Releases (12 Stunden Transient-Cache, ohne GitHub-API-Calls, ohne Dritt-Libraries, Download-Host-Allowlist)
+- `Update URI`-Header und zentrale Konstante `LEAN_SEO_UPDATE_URL`
+- `composer.json`, `phpcs.xml.dist` und CI-Workflow `.github/workflows/ci.yml` (PHP 8.0/8.2/8.4 `php -l`, WPCS und PHPCompatibilityWP)
+- Versionsabgleich, automatische `update.json`-Erzeugung und WPCS-Gate in `.github/workflows/release.yml`
+- Datenschutzhinweise zum GitHub-Releases-Versionsabgleich in `README.md`, `readme.txt` und WP-Datenschutz-Vorlage
+
+### Behoben
+- Passwortschutz-Lecks in `meta description`, OpenGraph, `VariableReplacer` und IndexNow geschlossen
+- `_lean_seo_*`-Metafelder aus öffentlichen REST-Antworten ausgeblendet (Gutenberg-Editor behält Zugriff über `edit_post`)
+- `%XX`-Kodierungen in Redirect-Pfaden, 404-Einträgen und `prefill_source` über `RedirectManager::sanitize_uri_value()` erhalten sowie Hex-Ziffern normalisiert
+- Zustandsändernde Admin-Aktionen (Weiterleitung löschen, 404 leeren/löschen, IndexNow-Schlüssel neu erzeugen) von GET auf POST umgestellt
+- Double-Escaping in `pre_get_document_title` und `WP_HTML_Tag_Processor::set_attribute()`, HTML-Entitäten in `/llms.txt`, Backreference-Problem in `ImageSeo`, Null-Check in `JsonLdGraph`, protokollrelative Links in `LinkOptimizer` und Term-Meta-Bereinigung in `uninstall.php` behoben
+- `business_type`-Allowlist in `SettingsSanitizer` und Host-Prüfung bei manueller IndexNow-Einreichung ergänzt
+
+### Geändert
+- Plugin vollständig auf WordPress Coding Standards umgestellt (Dateinamen `class-*.php` / `trait-*.php`, `includes/class-plugin.php`, `includes/template-tags.php`, einheitliches `@package CaroMate\LeanSEO`, 0 PHPCS-Fehler/Warnungen)
+
 ## [1.5.3] - 2026-12-22
 
 ### Behoben
